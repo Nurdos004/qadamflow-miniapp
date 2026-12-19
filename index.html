@@ -2,7 +2,7 @@
 <html lang="kk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-ETFkBO8T35Zi9d1k/XLjjIUr92T3MmKhmKInKJjAFlo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-4jT4tGWHu0bVM4vDrUJh7tGT0TVGPnHop+c6c+vAbG8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>QadamFlow</title>
@@ -208,6 +208,7 @@ var ADM = q.get("a")==="1" ? {
   t: nums(q.get("t"),/^\d{1,6}(,\d{1,6}){5}$/), q: nums(q.get("q"),/^[01](,\d{1,6}){4}$/),
   d: nums(q.get("d"),/^\d{1,7}(,\d{1,7}){2}$/), ts: /^\d\d:\d\d$/.test(q.get("ts")||"") ? q.get("ts") : null } : null;
 if (ADM && !(ADM.t && ADM.q && ADM.d)) ADM = null;
+var BOT = /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(q.get("b")||"") ? q.get("b") : null;
 if (demo) { var t0 = new Date(); var d0 = new Date(t0.getFullYear(), t0.getMonth()-1, 1);
   latest = d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0"); codes = "REN"; }
 
@@ -222,10 +223,20 @@ function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&a
 function monthLabel(ym){ return MONTHS[S.lang][+ym.slice(5)-1]+" "+ym.slice(0,4); }
 function addMonths(ym,n){ var d=new Date(+ym.slice(0,4), +ym.slice(5)-1+n, 1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
 function haptic(){ try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch(e){} }
+function outside(){ try { tg && tg.showAlert ? tg.showAlert(t("outside")) : alert(t("outside")); } catch(e){ alert(t("outside")); } }
 function send(obj){
-  if (!inTelegram || !tg.sendData) { try { tg && tg.showAlert ? tg.showAlert(t("outside")) : alert(t("outside")); } catch(e){ alert(t("outside")); } return; }
+  if (!inTelegram) { outside(); return; }
   try { tg.HapticFeedback && tg.HapticFeedback.impactOccurred("medium"); } catch(e){}
-  tg.sendData(JSON.stringify(obj));
+  // Keyboard-button launch: empty initData, sendData is available.
+  if (!tg.initData && tg.sendData) { tg.sendData(JSON.stringify(obj)); return; }
+  // Menu-button launch: sendData is not allowed, so hand the action to the bot as /start <payload>.
+  var p = obj.a==="pdf" ? "pdf-"+obj.m : obj.a==="admin" ? "adm-"+obj.x : obj.a;
+  if (BOT && tg.openTelegramLink && /^[A-Za-z0-9_-]{1,64}$/.test(p)) {
+    tg.openTelegramLink("https://t.me/"+BOT+"?start="+p);
+    setTimeout(function(){ try { tg.close(); } catch(e){} }, 150);
+    return;
+  }
+  outside();
 }
 
 /* ───────── icons ───────── */
