@@ -2,7 +2,7 @@
 <html lang="kk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-6nEDv7gk7gE827pNXuTJHTSyI70dJ6m7mgZwQZDes0o='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-ETFkBO8T35Zi9d1k/XLjjIUr92T3MmKhmKInKJjAFlo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>QadamFlow</title>
@@ -72,6 +72,18 @@ tfoot td{font-weight:700;border-bottom:0}
 .sheet h2{margin:0 0 6px;font-size:18px}
 .opt{min-height:52px;border:1px solid var(--line);border-radius:14px;background:#FFFFFF;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:500}
 .opt[aria-checked="true"]{border:2px solid var(--blue);background:var(--blue-xl)}
+.sec{display:flex;flex-direction:column;gap:8px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted)}
+.tiles{display:grid;gap:6px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;min-width:0}
+.tile b{font-size:20px;font-weight:700}
+.tile span{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.soft{border:0;background:#F5F7FB}
+.tile.new{border:0;background:var(--blue-xl)}.tile.new b{color:var(--blue-d)}
+.tile.warn{border-color:#FFD98A;background:#FFF9EA}.tile.warn b,.tile.warn span{color:var(--warn)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.act{height:48px;border:1px solid var(--line);border-radius:12px;background:#FFFFFF;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
+.act:active{background:var(--blue-xl)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -108,7 +120,14 @@ var T = {
   employee:"Қызметкер",via:"Telegram арқылы кірген",reg:"Тіркелу күйі",ok:"Расталды",
   lang:"Тіл",support:"Қолдау қызметі",it:"IT көмегі",
   prof_note:"Есеп айырысу парақтары тек расталған профильге және тек осы чатқа жіберіледі.",
-  choose_lang:"Тілді таңдаңыз",outside:"Бұл әрекет Telegram ішінде ғана жұмыс істейді."},
+  choose_lang:"Тілді таңдаңыз",outside:"Бұл әрекет Telegram ішінде ғана жұмыс істейді.",
+  adm:"Әкімші",adm_title:"Әкімші панелі",only:"Тек сізге",queue:"Парақтар кезегі",paused:"Кідіртілген",running:"Жұмыс істеп тұр",
+  q_wait:"Күтуде",q_run:"Жұмыста",q_sent:"Жіберілді",q_rev:"Тексеру",tickets:"IT өтініштері",
+  st:["Жаңа","Тағайындалды","Жұмыста","Жауап күтуде","Шешілді","Жабылды"],all:"Барлық уақыт",
+  rcp:"алушы",docs_n:"парақ",dlv:"жеткізу",acts:"Әрекеттер",a_queue:"IT кезегі",a_robot:"Robot LIVE",
+  a_week:"Апталық есеп",a_month:"Айлық есеп",a_prep:"Айлық дайындық",
+  adm_note:"Нәтиже бот чатына келеді. Кезекті тоқтату мен жалғастыру — тек QadamFlow панелінде.",
+  asof:"Деректер {t} кезіне",refresh:"Жаңарту"},
  ru:{docs:"Документы",cal:"Календарь",prof:"Профиль",docs_title:"Расчётные листки",docs_sub:"Последние три месяца",
   R:"Готов",E:"Файл пуст",N:"Нет в архиве",W:"Готовится",B:"На проверке",
   hR:"Проверенный PDF",hE:"Обратитесь в бухгалтерию",hN:"Можно запросить из 1С",hW:"PDF придёт в чат",hB:"Проверяет администратор",
@@ -125,7 +144,14 @@ var T = {
   employee:"Сотрудник",via:"Вход через Telegram",reg:"Статус регистрации",ok:"Подтверждена",
   lang:"Язык",support:"Служба поддержки",it:"IT-помощь",
   prof_note:"Расчётные листки отправляются только в подтверждённый профиль и только в этот чат.",
-  choose_lang:"Выберите язык",outside:"Это действие работает только внутри Telegram."},
+  choose_lang:"Выберите язык",outside:"Это действие работает только внутри Telegram.",
+  adm:"Админ",adm_title:"Админ-панель",only:"Только вам",queue:"Очередь листков",paused:"Приостановлена",running:"Работает",
+  q_wait:"Ожидают",q_run:"В работе",q_sent:"Выдано",q_rev:"Проверка",tickets:"Заявки IT",
+  st:["Новая","Назначена","В работе","Ожидает ответа","Решена","Закрыта"],all:"За всё время",
+  rcp:"получ.",docs_n:"листков",dlv:"доставок",acts:"Действия",a_queue:"Очередь IT",a_robot:"Robot LIVE",
+  a_week:"Отчёт за неделю",a_month:"Отчёт за месяц",a_prep:"Подготовка за месяц",
+  adm_note:"Результат придёт в чат с ботом. Остановить и продолжить очередь — только в панели QadamFlow.",
+  asof:"Данные на {t}",refresh:"Обновить"},
  en:{docs:"Documents",cal:"Calendar",prof:"Profile",docs_title:"Payslips",docs_sub:"Last three months",
   R:"Ready",E:"Empty file",N:"Not in archive",W:"Preparing",B:"Under review",
   hR:"Verified PDF",hE:"Contact accounting",hN:"Can be requested from 1C",hW:"The PDF will arrive in the chat",hB:"An administrator is checking",
@@ -142,7 +168,14 @@ var T = {
   employee:"Employee",via:"Signed in via Telegram",reg:"Registration",ok:"Verified",
   lang:"Language",support:"Support",it:"IT help",
   prof_note:"Payslips are sent only to a verified profile and only to this chat.",
-  choose_lang:"Choose a language",outside:"This action works only inside Telegram."}
+  choose_lang:"Choose a language",outside:"This action works only inside Telegram.",
+  adm:"Admin",adm_title:"Admin panel",only:"Only you",queue:"Payslip queue",paused:"Paused",running:"Running",
+  q_wait:"Waiting",q_run:"In progress",q_sent:"Sent",q_rev:"Review",tickets:"IT tickets",
+  st:["New","Assigned","In progress","Waiting","Resolved","Closed"],all:"All time",
+  rcp:"recipients",docs_n:"payslips",dlv:"deliveries",acts:"Actions",a_queue:"IT queue",a_robot:"Robot LIVE",
+  a_week:"Weekly report",a_month:"Monthly report",a_prep:"Monthly preparation",
+  adm_note:"Results arrive in the bot chat. Pausing and resuming the queue stays in the QadamFlow panel.",
+  asof:"Data as of {t}",refresh:"Refresh"}
 };
 var LANGS = [["kk","Қазақша"],["ru","Русский"],["en","English"]];
 var MONTHS = {
@@ -170,6 +203,11 @@ var q = new URLSearchParams(location.search);
 var latest = /^20\d\d-(0[1-9]|1[0-2])$/.test(q.get("m")||"") ? q.get("m") : null;
 var codes = /^[RENWB]{1,3}$/.test(q.get("s")||"") ? q.get("s") : null;
 var demo = !latest && !inTelegram;
+function nums(v,re){ return re.test(v||"") ? v.split(",").map(Number) : null; }
+var ADM = q.get("a")==="1" ? {
+  t: nums(q.get("t"),/^\d{1,6}(,\d{1,6}){5}$/), q: nums(q.get("q"),/^[01](,\d{1,6}){4}$/),
+  d: nums(q.get("d"),/^\d{1,7}(,\d{1,7}){2}$/), ts: /^\d\d:\d\d$/.test(q.get("ts")||"") ? q.get("ts") : null } : null;
+if (ADM && !(ADM.t && ADM.q && ADM.d)) ADM = null;
 if (demo) { var t0 = new Date(); var d0 = new Date(t0.getFullYear(), t0.getMonth()-1, 1);
   latest = d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0"); codes = "REN"; }
 
@@ -206,6 +244,13 @@ var I = {
  shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-4.5"/></svg>',
  globe:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg>',
  head:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20c0 1-1.5 1.5-4 1.5"/></svg>',
+ list:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E5EFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+ robot:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E5EFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg>',
+ bars:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E5EFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ moon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E5EFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+ lock:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+ refresh:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>',
+ admin:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="M9 12h6M12 9v6"/></svg>',
  check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E5EFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>'
 };
 var LOOK = {
@@ -289,11 +334,33 @@ function viewProf(){
    '</div><p style="margin:0;padding:0 4px;font-size:13px;line-height:19px;color:var(--muted)">'+esc(t("prof_note"))+'</p></div>';
 }
 
+/* ───────── admin (IT owners only; every action is re-checked by the bot) ───────── */
+function tile(v,label,cls){ return '<div class="tile'+(cls?' '+cls:'')+'"><b>'+v+'</b><span>'+esc(label)+'</span></div>'; }
+function viewAdm(){
+  var Q=ADM.q, D=ADM.d, h='<div class="head" style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px"><h1>'+esc(t("adm_title"))+'</h1>'+
+    '<span class="pill" style="background:var(--gray-bg);color:var(--gray);font-size:12px;margin-bottom:4px">'+I.lock+esc(t("only"))+'</span></div><div class="body" style="gap:14px">';
+  h+='<div class="sec"><div class="sec-h"><span>'+esc(t("queue"))+'</span>'+(Q[0]?pill("E",t("paused")):pill("R",t("running")))+'</div>'+
+     '<div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+tile(Q[1],t("q_wait"))+tile(Q[2],t("q_run"))+tile(Q[3],t("q_sent"))+tile(Q[4],t("q_rev"),Q[4]?"warn":"")+'</div></div>';
+  h+='<div class="sec"><div class="sec-h"><span>'+esc(t("tickets"))+'</span></div><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">';
+  ADM.t.forEach(function(n,i){ h+=tile(n,t("st")[i],i===0?"new":"soft"); }); h+='</div></div>';
+  h+='<div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;padding:10px 14px;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--muted)">'+esc(t("all"))+'</span>'+
+     '<span style="font-size:13px"><b style="font-size:15px">'+D[0]+'</b> '+esc(t("rcp"))+' · <b style="font-size:15px">'+D[1]+'</b> '+esc(t("docs_n"))+' · <b style="font-size:15px">'+D[2]+'</b> '+esc(t("dlv"))+'</span></div>';
+  h+='<div class="sec"><div class="sec-h"><span>'+esc(t("acts"))+'</span></div><div class="acts">'+
+     '<button class="act" data-admin="queue">'+I.list+esc(t("a_queue"))+'</button><button class="act" data-admin="robot">'+I.robot+esc(t("a_robot"))+'</button>'+
+     '<button class="act" data-admin="week">'+I.bars+esc(t("a_week"))+'</button><button class="act" data-admin="month">'+I.bars+esc(t("a_month"))+'</button>'+
+     '<button class="act" data-admin="prep" style="grid-column:1/3">'+I.moon+esc(t("a_prep"))+'</button></div>'+
+     '<p style="margin:0;font-size:12px;line-height:17px;color:var(--muted)">'+esc(t("adm_note"))+'</p></div>';
+  h+='<button class="link" data-admin="refresh">'+I.refresh+esc(ADM.ts?t("asof").replace("{t}",ADM.ts)+" · "+t("refresh"):t("refresh"))+'</button></div>';
+  return h;
+}
+
 /* ───────── shell ───────── */
 function render(){
   document.documentElement.lang = S.lang;
-  document.getElementById("view").innerHTML = S.tab==="docs"?viewDocs():S.tab==="cal"?viewCal():viewProf();
+  document.getElementById("view").innerHTML = S.tab==="docs"?viewDocs():S.tab==="cal"?viewCal():S.tab==="adm"&&ADM?viewAdm():viewProf();
   var tabs=[["docs",I.doc],["cal",I.cal],["prof",I.user]], nav="";
+  if (ADM) tabs.push(["adm",I.admin]);
+  document.getElementById("nav").style.gridTemplateColumns="repeat("+tabs.length+",minmax(0,1fr))";
   tabs.forEach(function(x){ nav+='<button data-tab="'+x[0]+'"'+(S.tab===x[0]?' aria-current="page"':'')+'><span>'+x[1]+'</span>'+esc(t(x[0]))+'</button>'; });
   document.getElementById("nav").innerHTML = nav;
   if (tg && tg.BackButton) { (S.tab==="cal"&&S.year) ? tg.BackButton.show() : tg.BackButton.hide(); }
@@ -310,6 +377,7 @@ document.addEventListener("click", function(e){
   if (ds.tab){ S.tab=ds.tab; S.year=false; haptic(); render(); window.scrollTo(0,0); return; }
   if (ds.pick){ S.pick=+ds.pick; haptic(); render(); return; }
   if (ds.send){ var o={a:ds.send}; if (ds.m) o.m=ds.m; send(o); return; }
+  if (ds.admin && ADM){ send({a:"admin",x:ds.admin}); return; }
   if (ds.mo){ var d=new Date(S.cy,S.cm+(+ds.mo),1); S.cy=d.getFullYear(); S.cm=d.getMonth(); S.cd=1; haptic(); render(); return; }
   if (ds.y){ S.cy+=(+ds.y); haptic(); render(); return; }
   if (ds.d){ S.cd=+ds.d; haptic(); render(); return; }
