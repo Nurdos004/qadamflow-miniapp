@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>QadamFlow</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#0B1F44;--muted:#5A6782;--line:#E3E8F1;--soft:#EDF0F5;--blue:#1E5EFF;--blue-d:#1446C8;--blue-l:#E6EEFF;--blue-xl:#F3F7FF;
+--ok-bg:#E3F5EA;--ok:#0B6B37;--ok-dot:#16A34A;--warn-bg:#FFF3D6;--warn:#7A5200;--warn-dot:#E0A100;--gray-bg:#EEF1F5;--gray:#4E5869;--gray-dot:#94A0B3;
+--off-bg:#DDF0FA;--off:#0B5A82;--hol-bg:#DCF3E5;--hol:#0A6634;--work-bg:#F3F5F9}
+*{box-sizing:border-box}
+html,body{margin:0;background:#FFFFFF;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid #9DB8FF;outline-offset:2px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.brand{padding:16px 20px 4px;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.head{padding:12px 20px 16px}
+.head h1{margin:0;font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.015em}
+.head p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.body{padding:0 20px 20px;display:flex;flex-direction:column;gap:12px}
+.card{width:100%;border:1px solid var(--line);background:#FFFFFF;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.card.sel{border:2px solid var(--blue);background:var(--blue-xl);padding:13px}
+.row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:0;text-align:left;min-height:44px}
+.ico{width:44px;height:44px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.ttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ttl b{font-size:17px;font-weight:600}
+.ttl span{font-size:13px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%}
+.primary{height:50px;border:0;border-radius:14px;background:var(--blue);color:#FFFFFF;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.primary:active{background:var(--blue-d)}
+.primary[disabled]{background:#C9D3E6;color:#4E5869;cursor:default}
+.link{align-self:center;min-height:44px;display:inline-flex;align-items:center;gap:4px;font-size:15px;font-weight:600;color:var(--blue);background:none;border:0;padding:0 8px}
+.note{background:#F5F7FB;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:19px;color:var(--muted)}
+.note p{margin:0}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#FFFFFF;border-top:1px solid var(--soft);padding:8px 12px calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.nav button{border:0;background:none;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--muted)}
+.nav button span{width:60px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
+.nav button[aria-current="page"]{color:var(--blue);font-weight:600}
+.nav button[aria-current="page"] span{background:var(--blue-l)}
+.nav-in{max-width:480px;margin:0 auto;display:contents}
+.month{display:flex;align-items:center;justify-content:space-between}
+.sq{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk{font-size:12px;font-weight:600;color:var(--muted);text-align:center}
+.grid button{height:40px;padding:0;border-radius:10px;font-size:15px;font-weight:500;border:2px solid transparent}
+.grid button[aria-pressed="true"]{border-color:var(--blue);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px}
+.info{background:var(--blue-xl);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.stats b{font-size:22px;font-weight:700}
+.stats span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 6px;border-bottom:1px solid var(--soft);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:600}
+tfoot td{font-weight:700;border-bottom:0}
+.list{border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.li{min-height:60px;padding:0 16px;display:flex;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--soft);background:#FFFFFF;text-align:left;width:100%}
+.li:last-child{border-bottom:0}
+.li .k{flex:1;font-size:15px;font-weight:500}
+.li .v{font-size:15px;color:var(--muted);text-align:right}
+.lic{width:36px;height:36px;flex-shrink:0;border-radius:10px;background:#F1F4F9;display:flex;align-items:center;justify-content:center}
+.sheet{position:fixed;inset:0;background:rgba(11,31,68,.36);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet>div{width:100%;max-width:480px;background:#FFFFFF;border-radius:22px 22px 0 0;padding:18px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.sheet h2{margin:0 0 6px;font-size:18px}
+.opt{min-height:52px;border:1px solid var(--line);border-radius:14px;background:#FFFFFF;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:500}
+.opt[aria-checked="true"]{border:2px solid var(--blue);background:var(--blue-xl)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="QadamFlow"><rect width="32" height="32" rx="9" fill="#1E5EFF"/><path d="M8 23h5.5v-5.5H19V12h5.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>QadamFlow</div>
+  <main id="view"></main>
+</div>
+<nav class="nav" id="nav" aria-label="menu"></nav>
+<div class="sheet" id="sheet" hidden></div>
+
+<script>
+(function(){
+"use strict";
+var tg = window.Telegram && window.Telegram.WebApp;
+var inTelegram = !!(tg && tg.initData);
+
+/* ───────── texts ───────── */
+var T = {
+ kk:{docs:"Құжаттар",cal:"Күнтізбе",prof:"Профиль",docs_title:"Есеп айырысу парақтары",docs_sub:"Соңғы үш ай",
+  R:"Дайын",E:"Файл бос",N:"Архивте жоқ",W:"Дайындалуда",B:"Тексеруде",
+  hR:"Тексерілген PDF",hE:"Бухгалтерияға хабарласыңыз",hN:"1С-тен сұрауға болады",hW:"PDF чатқа келеді",hB:"Әкімші тексеріп жатыр",
+  open:"PDF ашу",request:"Сұрау жіберу",wait:"Дайындалуда",other:"Басқа айды таңдау",
+  note25:"Өткен айдың есеп айырысу парағы әр айдың 25-інен бастап ашылады.",
+  sent:"PDF бот чатына жіберіледі.",
+  empty:"Мәліметтер жоқ. Бот чатында /start жіберіп, қосымшаны мәзірден қайта ашыңыз.",
+  demo:"Демо: қосымша боттың мәзірінен ашылмаған.",
+  cal_title:"Жұмыс күнтізбесі",prev:"Алдыңғы ай",next:"Келесі ай",
+  work:"Жұмыс күні",off:"Демалыс күні",hol:"Мереке",lwork:"Жұмыс күні",loff:"Демалыс",lhol:"Мереке",
+  s_work:"Жұмыс күні",s_off:"Демалыс күні",s_hours:"Жұмыс сағаты",hours:"8 сағат",
+  year:"Жыл бойынша",year_title:"{y} жыл",back:"Артқа",m_col:"Ай",d_col:"Күн",h_col:"Сағат",total:"Барлығы",
+  cal_note:"Мемлекеттік мерекелер бойынша есептелген. Ауыстырылған демалыстар ескерілмеген.",
+  employee:"Қызметкер",via:"Telegram арқылы кірген",org:"Ұйым",reg:"Тіркелу күйі",ok:"Расталды",
+  lang:"Тіл",support:"Қолдау қызметі",it:"IT көмегі",
+  prof_note:"Есеп айырысу парақтары тек расталған профильге және тек осы чатқа жіберіледі.",
+  choose_lang:"Тілді таңдаңыз",outside:"Бұл әрекет Telegram ішінде ғана жұмыс істейді."},
+ ru:{docs:"Документы",cal:"Календарь",prof:"Профиль",docs_title:"Расчётные листки",docs_sub:"Последние три месяца",
+  R:"Готов",E:"Файл пуст",N:"Нет в архиве",W:"Готовится",B:"На проверке",
+  hR:"Проверенный PDF",hE:"Обратитесь в бухгалтерию",hN:"Можно запросить из 1С",hW:"PDF придёт в чат",hB:"Проверяет администратор",
+  open:"Открыть PDF",request:"Отправить запрос",wait:"Готовится",other:"Выбрать другой месяц",
+  note25:"Расчётный листок за прошлый месяц открывается с 25-го числа.",
+  sent:"PDF придёт в чат с ботом.",
+  empty:"Нет данных. Отправьте боту /start и откройте приложение из меню снова.",
+  demo:"Демо: приложение открыто не из меню бота.",
+  cal_title:"Рабочий календарь",prev:"Предыдущий месяц",next:"Следующий месяц",
+  work:"Рабочий день",off:"Выходной день",hol:"Праздник",lwork:"Рабочий день",loff:"Выходной",lhol:"Праздник",
+  s_work:"Рабочих дней",s_off:"Выходных дней",s_hours:"Рабочих часов",hours:"8 часов",
+  year:"За год",year_title:"{y} год",back:"Назад",m_col:"Месяц",d_col:"Дни",h_col:"Часы",total:"Итого",
+  cal_note:"Рассчитано по государственным праздникам. Переносы выходных не учтены.",
+  employee:"Сотрудник",via:"Вход через Telegram",org:"Организация",reg:"Статус регистрации",ok:"Подтверждена",
+  lang:"Язык",support:"Служба поддержки",it:"IT-помощь",
+  prof_note:"Расчётные листки отправляются только в подтверждённый профиль и только в этот чат.",
+  choose_lang:"Выберите язык",outside:"Это действие работает только внутри Telegram."},
+ en:{docs:"Documents",cal:"Calendar",prof:"Profile",docs_title:"Payslips",docs_sub:"Last three months",
+  R:"Ready",E:"Empty file",N:"Not in archive",W:"Preparing",B:"Under review",
+  hR:"Verified PDF",hE:"Contact accounting",hN:"Can be requested from 1C",hW:"The PDF will arrive in the chat",hB:"An administrator is checking",
+  open:"Open PDF",request:"Send request",wait:"Preparing",other:"Choose another month",
+  note25:"Last month’s payslip becomes available on the 25th.",
+  sent:"The PDF will be sent to the bot chat.",
+  empty:"No data. Send /start to the bot and open the app from its menu again.",
+  demo:"Demo: the app was not opened from the bot menu.",
+  cal_title:"Work calendar",prev:"Previous month",next:"Next month",
+  work:"Working day",off:"Day off",hol:"Public holiday",lwork:"Working day",loff:"Day off",lhol:"Holiday",
+  s_work:"Working days",s_off:"Days off",s_hours:"Working hours",hours:"8 hours",
+  year:"Full year",year_title:"Year {y}",back:"Back",m_col:"Month",d_col:"Days",h_col:"Hours",total:"Total",
+  cal_note:"Based on public holidays. Transferred days off are not included.",
+  employee:"Employee",via:"Signed in via Telegram",org:"Organization",reg:"Registration",ok:"Verified",
+  lang:"Language",support:"Support",it:"IT help",
+  prof_note:"Payslips are sent only to a verified profile and only to this chat.",
+  choose_lang:"Choose a language",outside:"This action works only inside Telegram."}
+};
+var LANGS = [["kk","Қазақша"],["ru","Русский"],["en","English"]];
+var MONTHS = {
+ kk:["Қаңтар","Ақпан","Наурыз","Сәуір","Мамыр","Маусым","Шілде","Тамыз","Қыркүйек","Қазан","Қараша","Желтоқсан"],
+ ru:["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
+ en:["January","February","March","April","May","June","July","August","September","October","November","December"]};
+var MONTHS_RU_GEN = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+var WD = {kk:["Дс","Сс","Ср","Бс","Жм","Сн","Жс"],ru:["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],en:["Mo","Tu","We","Th","Fr","Sa","Su"]};
+var WDL = {kk:["дүйсенбі","сейсенбі","сәрсенбі","бейсенбі","жұма","сенбі","жексенбі"],
+ ru:["понедельник","вторник","среда","четверг","пятница","суббота","воскресенье"],
+ en:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]};
+var HOL = {
+ "1-1":["Жаңа жыл","Новый год","New Year"],"1-2":["Жаңа жыл","Новый год","New Year"],
+ "1-7":["Православиелік Рождество","Православное Рождество","Orthodox Christmas"],
+ "3-8":["Халықаралық әйелдер күні","Международный женский день","International Women’s Day"],
+ "3-21":["Наурыз мейрамы","Наурыз мейрамы","Nauryz"],"3-22":["Наурыз мейрамы","Наурыз мейрамы","Nauryz"],"3-23":["Наурыз мейрамы","Наурыз мейрамы","Nauryz"],
+ "5-1":["Қазақстан халқының бірлігі мерекесі","Праздник единства народа Казахстана","Unity Day of the People of Kazakhstan"],
+ "5-7":["Отан қорғаушы күні","День защитника Отечества","Defender of the Fatherland Day"],
+ "5-9":["Жеңіс күні","День Победы","Victory Day"],"7-6":["Астана күні","День столицы","Capital Day"],
+ "8-30":["Конституция күні","День Конституции","Constitution Day"],"10-25":["Республика күні","День Республики","Republic Day"],
+ "12-16":["Тәуелсіздік күні","День Независимости","Independence Day"]};
+
+/* ───────── launch parameters from the bot (no names, no IDs, no amounts) ───────── */
+var q = new URLSearchParams(location.search);
+var latest = /^20\d\d-(0[1-9]|1[0-2])$/.test(q.get("m")||"") ? q.get("m") : null;
+var codes = /^[RENWB]{1,3}$/.test(q.get("s")||"") ? q.get("s") : null;
+var org = (q.get("o")||"").slice(0,150);
+var demo = !latest && !inTelegram;
+if (demo) { var t0 = new Date(); var d0 = new Date(t0.getFullYear(), t0.getMonth()-1, 1);
+  latest = d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0"); codes = "REN"; org = org || "—"; }
+
+function stored(){ try { return localStorage.getItem("qf_lang"); } catch(e){ return null; } }
+function store(v){ try { localStorage.setItem("qf_lang", v); } catch(e){} }
+var start = stored() || q.get("l") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "kk";
+var S = { lang: T[start] ? start : (start==="kz"?"kk":"kk"), tab:"docs", pick:0, year:false };
+var now = new Date(); S.cy = now.getFullYear(); S.cm = now.getMonth(); S.cd = now.getDate();
+
+function t(k){ return T[S.lang][k]; }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function monthLabel(ym){ return MONTHS[S.lang][+ym.slice(5)-1]+" "+ym.slice(0,4); }
+function addMonths(ym,n){ var d=new Date(+ym.slice(0,4), +ym.slice(5)-1+n, 1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+function haptic(){ try { tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged(); } catch(e){} }
+function send(obj){
+  if (!inTelegram || !tg.sendData) { try { tg && tg.showAlert ? tg.showAlert(t("outside")) : alert(t("outside")); } catch(e){ alert(t("outside")); } return; }
+  try { tg.HapticFeedback && tg.HapticFeedback.impactOccurred("medium"); } catch(e){}
+  tg.sendData(JSON.stringify(obj));
+}
+
+/* ───────── icons ───────── */
+var I = {
+ doc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+ docE:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+ box:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>',
+ clock:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ pdf:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>',
+ send:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>',
+ chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+ chevL:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
+ info:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E5EFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+ cal:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ user:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>',
+ org:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18M8 7h4M8 11h4M8 15h4"/></svg>',
+ shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-4.5"/></svg>',
+ globe:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg>',
+ head:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20c0 1-1.5 1.5-4 1.5"/></svg>',
+ check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E5EFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>'
+};
+var LOOK = {
+ R:{ico:"doc",ib:"#DCE7FF",ic:"#1E5EFF",pb:"var(--ok-bg)",pc:"var(--ok)",dot:"var(--ok-dot)"},
+ E:{ico:"docE",ib:"#FFF3D6",ic:"#9A6700",pb:"var(--warn-bg)",pc:"var(--warn)",dot:"var(--warn-dot)"},
+ N:{ico:"box",ib:"#EEF1F5",ic:"#5B6475",pb:"var(--gray-bg)",pc:"var(--gray)",dot:"var(--gray-dot)"},
+ W:{ico:"clock",ib:"#E6EEFF",ic:"#1446C8",pb:"var(--blue-l)",pc:"var(--blue-d)",dot:"var(--blue)"},
+ B:{ico:"clock",ib:"#FFF3D6",ic:"#9A6700",pb:"var(--warn-bg)",pc:"var(--warn)",dot:"var(--warn-dot)"}
+};
+function pill(code,label){ var L=LOOK[code]||LOOK.N; return '<span class="pill" style="background:'+L.pb+';color:'+L.pc+'"><i style="background:'+L.dot+'"></i>'+esc(label)+'</span>'; }
+
+/* ───────── documents ───────── */
+function viewDocs(){
+  var h='<div class="head"><h1>'+esc(t("docs_title"))+'</h1><p>'+esc(t("docs_sub"))+'</p></div><div class="body">';
+  if (!latest) { return h+'<div class="note">'+I.info+'<p>'+esc(t("empty"))+'</p></div></div>'; }
+  if (demo) h+='<div class="note">'+I.info+'<p>'+esc(t("demo"))+'</p></div>';
+  for (var i=0;i<3;i++){
+    var ym=addMonths(latest,-i), code=(codes||"NNN")[i]||"N", L=LOOK[code], sel=i===S.pick;
+    h+='<div class="card'+(sel?' sel':'')+'"><button class="row" data-pick="'+i+'" aria-pressed="'+sel+'">'+
+      '<span class="ico" style="background:'+L.ib+';color:'+L.ic+'">'+I[L.ico]+'</span>'+
+      '<span class="ttl"><b>'+esc(monthLabel(ym))+'</b><span>'+esc(t("h"+code))+'</span></span>'+pill(code,t(code))+'</button>';
+    if (sel) {
+      if (code==="R") h+='<button class="primary" data-send="pdf" data-m="'+ym+'">'+I.pdf+esc(t("open"))+'</button>';
+      else if (code==="N") h+='<button class="primary" data-send="pdf" data-m="'+ym+'">'+I.send+esc(t("request"))+'</button>';
+      else if (code==="W") h+='<button class="primary" disabled>'+I.clock+esc(t("wait"))+'</button>';
+    }
+    h+='</div>';
+  }
+  h+='<button class="link" data-send="months">'+esc(t("other"))+I.chev+'</button>';
+  h+='<div class="note">'+I.info+'<p>'+esc(t("note25"))+' '+esc(t("sent"))+'</p></div></div>';
+  return h;
+}
+
+/* ───────── calendar ───────── */
+function dayKind(y,m,d){ var wd=(new Date(y,m,d).getDay()+6)%7, hol=HOL[(m+1)+"-"+d]; return {wd:wd,hol:hol,kind:hol?"hol":(wd>=5?"off":"work")}; }
+function monthStats(y,m){ var n=new Date(y,m+1,0).getDate(),w=0,o=0; for(var d=1;d<=n;d++){ if(dayKind(y,m,d).kind==="work") w++; else o++; } return {w:w,o:o,h:w*8}; }
+function dateText(y,m,d,wd){
+  if (S.lang==="ru") return d+" "+MONTHS_RU_GEN[m]+", "+WDL.ru[wd];
+  if (S.lang==="en") return WDL.en[wd]+", "+d+" "+MONTHS.en[m];
+  return d+" "+MONTHS.kk[m].toLowerCase()+", "+WDL.kk[wd];
+}
+function viewCal(){
+  var y=S.cy,m=S.cm,h='<div class="head"><h1>'+esc(t("cal_title"))+'</h1></div><div class="body">';
+  if (S.year){
+    var tw=0,to=0,th=0;
+    h+='<button class="link" style="align-self:flex-start;padding:0" data-year="0">'+I.chevL+esc(t("back"))+'</button>';
+    h+='<div class="month"><button class="sq" data-y="-1" aria-label="'+(y-1)+'">'+I.chevL+'</button><b style="font-size:17px">'+esc(t("year_title").replace("{y}",y))+'</b><button class="sq" data-y="1" aria-label="'+(y+1)+'">'+I.chev+'</button></div>';
+    h+='<table><thead><tr><th>'+esc(t("m_col"))+'</th><th>'+esc(t("d_col"))+'</th><th>'+esc(t("h_col"))+'</th></tr></thead><tbody>';
+    for (var mm=0;mm<12;mm++){ var s=monthStats(y,mm); tw+=s.w; to+=s.o; th+=s.h;
+      h+='<tr><td>'+esc(MONTHS[S.lang][mm])+'</td><td>'+s.w+'</td><td>'+s.h+'</td></tr>'; }
+    h+='</tbody><tfoot><tr><td>'+esc(t("total"))+'</td><td>'+tw+'</td><td>'+th+'</td></tr></tfoot></table>';
+    return h+'<div class="note">'+I.info+'<p>'+esc(t("cal_note"))+'</p></div></div>';
+  }
+  var off=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate();
+  if (S.cd>n) S.cd=n;
+  h+='<div class="month"><button class="sq" data-mo="-1" aria-label="'+esc(t("prev"))+'">'+I.chevL+'</button><b style="font-size:17px">'+esc(MONTHS[S.lang][m]+" "+y)+'</b><button class="sq" data-mo="1" aria-label="'+esc(t("next"))+'">'+I.chev+'</button></div>';
+  h+='<div class="wk">'; WD[S.lang].forEach(function(w,i){ h+='<span'+(i>=5?' style="color:var(--off)"':'')+'>'+w+'</span>'; }); h+='</div><div class="grid">';
+  for (var i=0;i<off;i++) h+='<span aria-hidden="true"></span>';
+  var col={work:["var(--work-bg)","var(--ink)"],off:["var(--off-bg)","var(--off)"],hol:["var(--hol-bg)","var(--hol)"]};
+  for (var d=1; d<=n; d++){ var k=dayKind(y,m,d), c=col[k.kind];
+    h+='<button data-d="'+d+'" aria-pressed="'+(d===S.cd)+'" aria-label="'+esc(dateText(y,m,d,k.wd)+", "+t(k.kind))+'" style="background:'+c[0]+';color:'+c[1]+'">'+d+'</button>'; }
+  h+='</div><div class="legend"><span><i style="background:var(--work-bg);border:1px solid #DCE2EC"></i>'+esc(t("lwork"))+'</span><span><i style="background:var(--off-bg)"></i>'+esc(t("loff"))+'</span><span><i style="background:var(--hol-bg)"></i>'+esc(t("lhol"))+'</span></div>';
+  var sk=dayKind(y,m,S.cd), pc={work:["var(--blue-l)","var(--blue-d)"],off:["var(--off-bg)","var(--off)"],hol:["var(--hol-bg)","var(--hol)"]}[sk.kind];
+  var detail = sk.kind==="hol" ? sk.hol[{kk:0,ru:1,en:2}[S.lang]] : sk.kind==="work" ? t("hours") : t("loff");
+  h+='<div class="info" aria-live="polite"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:15px;font-weight:600">'+esc(dateText(y,m,S.cd,sk.wd))+'</b><span class="pill" style="background:'+pc[0]+';color:'+pc[1]+'">'+esc(t(sk.kind))+'</span></div><span style="font-size:13px;color:var(--muted)">'+esc(detail)+'</span></div>';
+  var st=monthStats(y,m);
+  h+='<div class="stats"><div><b>'+st.w+'</b><span>'+esc(t("s_work"))+'</span></div><div><b>'+st.o+'</b><span>'+esc(t("s_off"))+'</span></div><div><b>'+st.h+'</b><span>'+esc(t("s_hours"))+'</span></div></div>';
+  h+='<button class="link" data-year="1">'+esc(t("year"))+I.chev+'</button>';
+  return h+'<div class="note">'+I.info+'<p>'+esc(t("cal_note"))+'</p></div></div>';
+}
+
+/* ───────── profile ───────── */
+function viewProf(){
+  var name=LANGS.filter(function(l){return l[0]===S.lang;})[0][1];
+  return '<div class="head"><h1>'+esc(t("prof"))+'</h1></div><div class="body" style="gap:16px">'+
+   '<div class="card" style="flex-direction:row;align-items:center;padding:18px"><span class="ico" style="width:60px;height:60px;border-radius:50%;background:var(--blue-l);color:var(--blue)">'+I.user+'</span><span class="ttl"><b style="font-size:20px;font-weight:700">'+esc(t("employee"))+'</b><span>'+esc(t("via"))+'</span></span></div>'+
+   '<div class="list">'+
+   '<div class="li"><span class="lic">'+I.org+'</span><span class="k">'+esc(t("org"))+'</span><span class="v">'+esc(org||"—")+'</span></div>'+
+   '<div class="li"><span class="lic">'+I.shield+'</span><span class="k">'+esc(t("reg"))+'</span>'+pill("R",t("ok"))+'</div>'+
+   '<button class="li" data-sheet="lang"><span class="lic">'+I.globe+'</span><span class="k">'+esc(t("lang"))+'</span><span class="v">'+esc(name)+'</span><span style="color:#8A95AB">'+I.chev+'</span></button>'+
+   '<button class="li" data-send="support"><span class="lic">'+I.head+'</span><span class="k">'+esc(t("support"))+'</span><span class="v">'+esc(t("it"))+'</span><span style="color:#8A95AB">'+I.chev+'</span></button>'+
+   '</div><p style="margin:0;padding:0 4px;font-size:13px;line-height:19px;color:var(--muted)">'+esc(t("prof_note"))+'</p></div>';
+}
+
+/* ───────── shell ───────── */
+function render(){
+  document.documentElement.lang = S.lang;
+  document.getElementById("view").innerHTML = S.tab==="docs"?viewDocs():S.tab==="cal"?viewCal():viewProf();
+  var tabs=[["docs",I.doc],["cal",I.cal],["prof",I.user]], nav="";
+  tabs.forEach(function(x){ nav+='<button data-tab="'+x[0]+'"'+(S.tab===x[0]?' aria-current="page"':'')+'><span>'+x[1]+'</span>'+esc(t(x[0]))+'</button>'; });
+  document.getElementById("nav").innerHTML = nav;
+  if (tg && tg.BackButton) { (S.tab==="cal"&&S.year) ? tg.BackButton.show() : tg.BackButton.hide(); }
+}
+function sheet(){
+  var el=document.getElementById("sheet"), h='<div role="dialog" aria-modal="true" aria-labelledby="lt"><h2 id="lt">'+esc(t("choose_lang"))+'</h2><div role="radiogroup">';
+  LANGS.forEach(function(l){ h+='<button class="opt" role="radio" data-lang="'+l[0]+'" aria-checked="'+(S.lang===l[0])+'" style="width:100%;margin-bottom:8px">'+l[1]+(S.lang===l[0]?I.check:'')+'</button>'; });
+  el.innerHTML=h+'</div></div>'; el.hidden=false; var f=el.querySelector('[aria-checked="true"]'); f&&f.focus();
+}
+document.addEventListener("click", function(e){
+  var b=e.target.closest("button"); var sh=document.getElementById("sheet");
+  if (!b) { if (e.target===sh) sh.hidden=true; return; }
+  var ds=b.dataset;
+  if (ds.tab){ S.tab=ds.tab; S.year=false; haptic(); render(); window.scrollTo(0,0); return; }
+  if (ds.pick){ S.pick=+ds.pick; haptic(); render(); return; }
+  if (ds.send){ var o={a:ds.send}; if (ds.m) o.m=ds.m; send(o); return; }
+  if (ds.mo){ var d=new Date(S.cy,S.cm+(+ds.mo),1); S.cy=d.getFullYear(); S.cm=d.getMonth(); S.cd=1; haptic(); render(); return; }
+  if (ds.y){ S.cy+=(+ds.y); haptic(); render(); return; }
+  if (ds.d){ S.cd=+ds.d; haptic(); render(); return; }
+  if (ds.year){ S.year=ds.year==="1"; render(); window.scrollTo(0,0); return; }
+  if (ds.sheet){ sheet(); return; }
+  if (ds.lang){ S.lang=ds.lang; store(ds.lang); sh.hidden=true; haptic(); render(); return; }
+});
+document.addEventListener("keydown", function(e){ if (e.key==="Escape") document.getElementById("sheet").hidden=true; });
+if (tg) {
+  try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("#FFFFFF"); tg.setBackgroundColor && tg.setBackgroundColor("#FFFFFF");
+    tg.BackButton && tg.BackButton.onClick(function(){ S.year=false; render(); }); } catch(e){}
+}
+render();
+})();
+</script>
+</body>
+</html>
