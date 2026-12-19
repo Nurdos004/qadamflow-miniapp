@@ -2,7 +2,7 @@
 <html lang="kk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-ENv1sMxbejVdlPWy6rifte2+0QHtOc2OHiVEz3M2aCo='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-6nEDv7gk7gE827pNXuTJHTSyI70dJ6m7mgZwQZDes0o='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>QadamFlow</title>
@@ -87,7 +87,8 @@ tfoot td{font-weight:700;border-bottom:0}
 (function(){
 "use strict";
 var tg = window.Telegram && window.Telegram.WebApp;
-var inTelegram = !!(tg && tg.initData);
+// Keyboard-button Mini Apps get empty initData; platform is "unknown" only outside Telegram.
+var inTelegram = !!(tg && tg.platform && tg.platform !== "unknown");
 
 /* ───────── texts ───────── */
 var T = {
