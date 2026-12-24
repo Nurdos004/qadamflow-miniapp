@@ -2,7 +2,7 @@
 <html lang="kk">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-4jT4tGWHu0bVM4vDrUJh7tGT0TVGPnHop+c6c+vAbG8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'sha256-zo0lznD6QtWDa56jfw362TNkAo1NUvugIGf5YCvVgtU='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <title>QadamFlow</title>
@@ -104,7 +104,8 @@ var inTelegram = !!(tg && tg.platform && tg.platform !== "unknown");
 
 /* ───────── texts ───────── */
 var T = {
- kk:{docs:"Құжаттар",cal:"Күнтізбе",prof:"Профиль",docs_title:"Есеп айырысу парақтары",docs_sub:"Соңғы үш ай",
+ kk:{docs:"Құжаттар",cal:"Күнтізбе",prof:"Профиль",docs_title:"Есеп айырысу парақтары",docs_sub:"Соңғы үш ай",docs_sub_all:"Соңғы 12 ай және сұралғандар",
+  show_all:"Барлық айларды көрсету",show_less:"Қысқарту (3 ай)",
   R:"Дайын",E:"Файл бос",N:"Архивте жоқ",W:"Дайындалуда",B:"Тексеруде",
   hR:"Тексерілген PDF",hE:"Бухгалтерияға хабарласыңыз",hN:"1С-тен сұрауға болады",hW:"PDF чатқа келеді",hB:"Әкімші тексеріп жатыр",
   open:"PDF ашу",request:"Сұрау жіберу",wait:"Дайындалуда",other:"Басқа айды таңдау",
@@ -128,7 +129,8 @@ var T = {
   a_week:"Апталық есеп",a_month:"Айлық есеп",a_prep:"Айлық дайындық",
   adm_note:"Нәтиже бот чатына келеді. Кезекті тоқтату мен жалғастыру — тек QadamFlow панелінде.",
   asof:"Деректер {t} кезіне",refresh:"Жаңарту"},
- ru:{docs:"Документы",cal:"Календарь",prof:"Профиль",docs_title:"Расчётные листки",docs_sub:"Последние три месяца",
+ ru:{docs:"Документы",cal:"Календарь",prof:"Профиль",docs_title:"Расчётные листки",docs_sub:"Последние три месяца",docs_sub_all:"Последние 12 месяцев и запрошенные",
+  show_all:"Показать все месяцы",show_less:"Свернуть (3 месяца)",
   R:"Готов",E:"Файл пуст",N:"Нет в архиве",W:"Готовится",B:"На проверке",
   hR:"Проверенный PDF",hE:"Обратитесь в бухгалтерию",hN:"Можно запросить из 1С",hW:"PDF придёт в чат",hB:"Проверяет администратор",
   open:"Открыть PDF",request:"Отправить запрос",wait:"Готовится",other:"Выбрать другой месяц",
@@ -152,7 +154,8 @@ var T = {
   a_week:"Отчёт за неделю",a_month:"Отчёт за месяц",a_prep:"Подготовка за месяц",
   adm_note:"Результат придёт в чат с ботом. Остановить и продолжить очередь — только в панели QadamFlow.",
   asof:"Данные на {t}",refresh:"Обновить"},
- en:{docs:"Documents",cal:"Calendar",prof:"Profile",docs_title:"Payslips",docs_sub:"Last three months",
+ en:{docs:"Documents",cal:"Calendar",prof:"Profile",docs_title:"Payslips",docs_sub:"Last three months",docs_sub_all:"Last 12 months and requested",
+  show_all:"Show all months",show_less:"Show less (3 months)",
   R:"Ready",E:"Empty file",N:"Not in archive",W:"Preparing",B:"Under review",
   hR:"Verified PDF",hE:"Contact accounting",hN:"Can be requested from 1C",hW:"The PDF will arrive in the chat",hB:"An administrator is checking",
   open:"Open PDF",request:"Send request",wait:"Preparing",other:"Choose another month",
@@ -202,6 +205,16 @@ var HOL = {
 var q = new URLSearchParams(location.search);
 var latest = /^20\d\d-(0[1-9]|1[0-2])$/.test(q.get("m")||"") ? q.get("m") : null;
 var codes = /^[RENWB]{1,3}$/.test(q.get("s")||"") ? q.get("s") : null;
+var codes12 = /^[RENWB]{4,12}$/.test(q.get("s12")||"") ? q.get("s12") : null;
+var allMap = {};
+var allRaw = q.get("all") || "";
+if (/^\d{4}:[RENWB](,\d{4}:[RENWB])*$/.test(allRaw)) {
+  allRaw.split(",").forEach(function(pair){
+    var p = pair.split(":");
+    var mm = +p[0].slice(2,4);
+    if (mm >= 1 && mm <= 12) allMap["20"+p[0].slice(0,2)+"-"+p[0].slice(2,4)] = p[1];
+  });
+}
 var demo = !latest && !inTelegram;
 function nums(v,re){ return re.test(v||"") ? v.split(",").map(Number) : null; }
 var ADM = q.get("a")==="1" ? {
@@ -210,12 +223,12 @@ var ADM = q.get("a")==="1" ? {
 if (ADM && !(ADM.t && ADM.q && ADM.d)) ADM = null;
 var BOT = /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(q.get("b")||"") ? q.get("b") : null;
 if (demo) { var t0 = new Date(); var d0 = new Date(t0.getFullYear(), t0.getMonth()-1, 1);
-  latest = d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0"); codes = "REN"; }
+  latest = d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0"); codes = "REN"; codes12 = "RENRRRNNNNNN"; }
 
 function stored(){ try { return localStorage.getItem("qf_lang"); } catch(e){ return null; } }
 function store(v){ try { localStorage.setItem("qf_lang", v); } catch(e){} }
 var start = stored() || q.get("l") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || "kk";
-var S = { lang: T[start] ? start : (start==="kz"?"kk":"kk"), tab:"docs", pick:0, year:false };
+var S = { lang: T[start] ? start : (start==="kz"?"kk":"kk"), tab:"docs", pick:0, year:false, allDocs:false };
 var now = new Date(); S.cy = now.getFullYear(); S.cm = now.getMonth(); S.cd = now.getDate();
 
 function t(k){ return T[S.lang][k]; }
@@ -273,13 +286,34 @@ var LOOK = {
 };
 function pill(code,label){ var L=LOOK[code]||LOOK.N; return '<span class="pill" style="background:'+L.pb+';color:'+L.pc+'"><i style="background:'+L.dot+'"></i>'+esc(label)+'</span>'; }
 
-/* ───────── documents ───────── */
+/* ───────── documents (3 months by default, expandable to 12 + any requested) ───────── */
+function docItems(){
+  if (!latest) return [];
+  var items = [], seen = {};
+  var count = S.allDocs && codes12 ? codes12.length : 3;
+  var src = codes12 || codes || "NNN";
+  for (var i=0; i<count; i++){
+    var ym = addMonths(latest, -i);
+    var c = allMap[ym] || src[i] || "N";
+    items.push({ym:ym, code:c});
+    seen[ym] = true;
+  }
+  if (S.allDocs) {
+    Object.keys(allMap).sort().reverse().forEach(function(ym){
+      if (!seen[ym]) items.push({ym:ym, code:allMap[ym]});
+    });
+  }
+  return items;
+}
 function viewDocs(){
-  var h='<div class="head"><h1>'+esc(t("docs_title"))+'</h1><p>'+esc(t("docs_sub"))+'</p></div><div class="body">';
+  var hasMore = !!(codes12 || Object.keys(allMap).length > 3);
+  var h='<div class="head"><h1>'+esc(t("docs_title"))+'</h1><p>'+esc(t(S.allDocs && hasMore ? "docs_sub_all" : "docs_sub"))+'</p></div><div class="body">';
   if (!latest) { return h+'<div class="note">'+I.info+'<p>'+esc(t("empty"))+'</p></div></div>'; }
   if (demo) h+='<div class="note">'+I.info+'<p>'+esc(t("demo"))+'</p></div>';
-  for (var i=0;i<3;i++){
-    var ym=addMonths(latest,-i), code=(codes||"NNN")[i]||"N", L=LOOK[code], sel=i===S.pick;
+  var items = docItems();
+  if (S.pick >= items.length) S.pick = 0;
+  for (var i=0; i<items.length; i++){
+    var ym=items[i].ym, code=items[i].code, L=LOOK[code]||LOOK.N, sel=i===S.pick;
     h+='<div class="card'+(sel?' sel':'')+'"><button class="row" data-pick="'+i+'" aria-pressed="'+sel+'">'+
       '<span class="ico" style="background:'+L.ib+';color:'+L.ic+'">'+I[L.ico]+'</span>'+
       '<span class="ttl"><b>'+esc(monthLabel(ym))+'</b><span>'+esc(t("h"+code))+'</span></span>'+pill(code,t(code))+'</button>';
@@ -290,6 +324,7 @@ function viewDocs(){
     }
     h+='</div>';
   }
+  if (hasMore) h+='<button class="link" data-all="'+(S.allDocs?"0":"1")+'">'+esc(t(S.allDocs?"show_less":"show_all"))+I.chev+'</button>';
   h+='<button class="link" data-send="months">'+esc(t("other"))+I.chev+'</button>';
   h+='<div class="note">'+I.info+'<p>'+esc(t("note25"))+' '+esc(t("sent"))+'</p></div></div>';
   return h;
@@ -387,6 +422,7 @@ document.addEventListener("click", function(e){
   var ds=b.dataset;
   if (ds.tab){ S.tab=ds.tab; S.year=false; haptic(); render(); window.scrollTo(0,0); return; }
   if (ds.pick){ S.pick=+ds.pick; haptic(); render(); return; }
+  if (ds.all){ S.allDocs=ds.all==="1"; S.pick=0; haptic(); render(); return; }
   if (ds.send){ var o={a:ds.send}; if (ds.m) o.m=ds.m; send(o); return; }
   if (ds.admin && ADM){ send({a:"admin",x:ds.admin}); return; }
   if (ds.mo){ var d=new Date(S.cy,S.cm+(+ds.mo),1); S.cy=d.getFullYear(); S.cm=d.getMonth(); S.cd=1; haptic(); render(); return; }
